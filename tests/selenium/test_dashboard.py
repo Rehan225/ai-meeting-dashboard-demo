@@ -64,15 +64,15 @@ def test_01_dashboard_kpis_and_meeting_details_tabs(driver):
     transcript_search.send_keys("Kafka")
     assert len(driver.find_elements(By.XPATH, "//p[contains(text(), 'Kafka')]")) >= 1
 
-    # Switch to AI Summary tab and verify summary sections
-    driver.find_element(By.XPATH, "//button[.//span[text()='AI Summary']]").click()
+    # Switch to AI Summary tab and verify summary sections (scoped to main so sidebar buttons are excluded)
+    driver.find_element(By.XPATH, "//main//button[.//span[text()='AI Summary']]").click()
     assert wait.until(
         EC.visibility_of_element_located((By.XPATH, "//h3[.//span[text()='Executive Summary']]"))
     ).is_displayed()
     assert driver.find_element(By.XPATH, "//h4[text()='Decisions Made']").is_displayed()
 
     # Switch to Action Items tab and toggle a task status (In Progress -> Completed)
-    driver.find_element(By.XPATH, "//button[.//span[text()='Action Items']]").click()
+    driver.find_element(By.XPATH, "//main//button[.//span[text()='Action Items']]").click()
     status_btn = wait.until(
         EC.element_to_be_clickable((
             By.XPATH,
@@ -101,7 +101,7 @@ def test_02_global_search_across_categories(driver):
     search_input.send_keys("Whisper-v3")
 
     # Verify categorized result headers and match count appear
-    wait.until(EC.visibility_of_element_located((By.XPATH, "//span[contains(text(), 'matches found')]")))
+    wait.until(EC.visibility_of_element_located((By.XPATH, "//span[contains(., 'matches found')]")))
     assert driver.find_element(By.XPATH, "//h3[contains(., 'Transcript Matches')]").is_displayed()
     assert driver.find_element(By.XPATH, "//h3[contains(., 'Summary Matches')]").is_displayed()
     assert driver.find_element(By.XPATH, "//h3[contains(., 'Action Items')]").is_displayed()

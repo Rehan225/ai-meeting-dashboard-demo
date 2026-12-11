@@ -57,20 +57,19 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: 'npm'
 
       - name: Verify Vercel production URL
         run: curl -sfL --retry 5 --retry-delay 5 "$PROD_URL" > /dev/null
 
-      - name: Install dependencies and Cypress
+      - name: Install Cypress in isolated runner directory
         run: |
-          npm ci
-          npm install --no-save cypress
+          mkdir -p /tmp/cypress-runner
+          npm install --prefix /tmp/cypress-runner --no-audit --no-fund cypress
 
       - name: Run Cypress test against Vercel prod
         env:
           CYPRESS_BASE_URL: ${{ env.PROD_URL }}
-        run: npx cypress run --spec cypress/e2e/upload_meeting.cy.js
+        run: /tmp/cypress-runner/node_modules/.bin/cypress run --project . --spec cypress/e2e/upload_meeting.cy.js
 
       - name: Upload Cypress failure screenshots
         if: failure()

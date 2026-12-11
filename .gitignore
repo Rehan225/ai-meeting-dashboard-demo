@@ -26,4 +26,6 @@ dist-ssr
 # Python E2E cache
 __pycache__/
 *.pyc
+.pytest_cache/
+
 
